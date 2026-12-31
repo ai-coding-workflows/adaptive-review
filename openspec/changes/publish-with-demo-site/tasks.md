@@ -14,5 +14,5 @@
 
 - [x] 3.1 Check the files for secrets and private references
 - [x] 3.2 Add the license that the project owner chose: GPL-3.0-or-later
-- [ ] 3.3 Create the public repository; verify that the tests pass there
-- [ ] 3.4 Publish the website; verify that the start page and all examples load
+- [x] 3.3 Create the public repository; verify that the tests pass there
+- [x] 3.4 Publish the website; verify that the start page and all examples load
