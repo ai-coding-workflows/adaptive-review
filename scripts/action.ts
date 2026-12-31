@@ -20,7 +20,7 @@ export function toSummary(text: string, limit = LIMIT): string {
     const own = escape(line).replace(/^( *)(https:\/\/github\.com\/[\w./#-]+)$/, '$1<a href="$2">$2</a>');
     size += Buffer.byteLength(own) + 1;
     if (size > limit) {
-      lines.push("", "Shortened, because GitHub limits the size of this summary. The page is complete.");
+      lines.push("", "Shortened, because GitHub limits the size of this summary. The command adaptive-review shows all of it.");
       break;
     }
     lines.push(own);

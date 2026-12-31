@@ -79,7 +79,7 @@ ${examples.map(item).join("\n")}
 </ul>
 <h2>Try it with your own pull request</h2>
 <p>You need <a href="https://nodejs.org">Node.js</a> 24 or newer and the <a href="https://cli.github.com">GitHub command-line tool</a>, signed in with <code>gh auth login</code>.</p>
-<pre tabindex="0"><code>npx --allow-git=root github:ai-coding-workflows/adaptive-review https://github.com/owner/repository/pull/184</code></pre>
+<pre tabindex="0"><code>npx adaptive-review https://github.com/owner/repository/pull/184</code></pre>
 <p>The overview opens in your browser. The tool only reads from GitHub, never runs code from the pull request and sends nothing anywhere else.</p>
 <p class="soft">Examples created on ${escape(date)}. Titles and descriptions belong to the authors of the pull requests. The projects shown are not affiliated with Adaptive Review.</p>
 </main>
