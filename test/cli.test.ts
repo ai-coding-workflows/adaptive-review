@@ -24,7 +24,8 @@ function run(args: string[], programs: Record<string, string> = { gh: GH }): Pro
 
 test("help and version", async () => {
   assert.match((await run(["--help"])).stdout, /--out <file>/);
-  assert.equal((await run(["--version"])).stdout, "0.1.0\n");
+  const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+  assert.equal((await run(["--version"])).stdout, `${version}\n`);
 });
 
 test("wrong input ends with status 2 and without a request", async () => {
