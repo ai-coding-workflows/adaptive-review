@@ -1,11 +1,15 @@
 import type { Content } from "./classify.ts";
 
+/** Where a rule comes from. `local` is the file named with `--rules`. */
+export type Origin = "built-in" | "project" | "personal" | "local";
+
 export interface MatchedRule {
   name: string;
   reason: string;
+  origin: Origin;
 }
 
-interface Rule extends MatchedRule {
+interface Rule extends Omit<MatchedRule, "origin"> {
   /** Path rules apply to every file. Word rules apply to source only. */
   path?: RegExp;
   words?: Set<string>;
@@ -43,7 +47,7 @@ const RULES: readonly Rule[] = [
   {
     name: "Review control",
     reason: "Decides who has to review and what reviewers get to see.",
-    path: /(^|\/)(CODEOWNERS|\.gitattributes)$/,
+    path: /(^|\/)(CODEOWNERS|\.gitattributes)$|^\.github\/adaptive-review\.json$/,
   },
   {
     name: "Agent instructions",
@@ -95,5 +99,5 @@ export function matchRules(file: { path: string; previousPath: string | null; li
     }
     return file.lines > 0 && file.content === "source" && paths.some((path) => !rule.words!.isDisjointFrom(pathWords(path)));
   };
-  return RULES.filter(matches).map(({ name, reason }) => ({ name, reason }));
+  return RULES.filter(matches).map(({ name, reason }) => ({ name, reason, origin: "built-in" }));
 }

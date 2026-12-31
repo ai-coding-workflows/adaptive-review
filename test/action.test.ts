@@ -7,13 +7,10 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { toSummary } from "../scripts/action.ts";
 import { toText } from "../src/text.ts";
-import { exampleOverview, fakePrograms } from "./helpers.ts";
+import { exampleOverview, fakeGh, fakePrograms } from "./helpers.ts";
 
 const SCRIPT = fileURLToPath(new URL("../scripts/action.ts", import.meta.url));
-const DATA = JSON.stringify(fileURLToPath(new URL("data/deno-37096.json", import.meta.url)));
-const GH = `
-const d = JSON.parse(require("node:fs").readFileSync(${DATA}, "utf8")), path = process.argv.at(-1);
-console.log(path.includes("/files?") ? JSON.stringify([d.files]) : path.includes("/contents/") ? d.attributes ?? "" : path.includes("/trees/") ? JSON.stringify(path.includes(d.pull.base.sha) ? d.baseTree : d.headTree) : JSON.stringify(d.pull));`;
+const GH = fakeGh();
 const DENO = "https://github.com/denoland/deno/pull/37096";
 
 function run(pullRequest: string, gh = GH): Promise<{ code: number; stdout: string; outputs: Record<string, string> }> {
@@ -64,4 +61,14 @@ test("a summary that is too long is shortened and says so", () => {
   assert.ok(Buffer.byteLength(summary) < 700);
   assert.match(summary, /Shortened/);
   assert.ok(summary.endsWith("</pre>\n"));
+});
+
+test("the action uses the project's rules, but no personal ones", async () => {
+  const rules = JSON.stringify({ readLineByLine: [{ name: "</pre><b>", paths: ["cli/args/**"], reason: "</pre> [x](https://evil.example)" }] });
+  const { code, outputs } = await run(DENO, fakeGh(rules));
+  assert.equal(code, 0);
+  const summary = readFileSync(outputs.summary!, "utf8");
+  assert.match(summary, /&lt;\/pre&gt;&lt;b&gt; \(project rule\)/);
+  assert.equal(summary.match(/<\/pre>/g)!.length, 1);
+  assert.doesNotMatch(readFileSync(SCRIPT, "utf8"), /own-rules/);
 });

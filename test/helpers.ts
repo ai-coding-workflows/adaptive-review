@@ -1,7 +1,8 @@
 import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadPullRequest, type ChangedFile, type PullRequestData, type RunGh, type TreeEntry } from "../src/github.ts";
+import { fileURLToPath } from "node:url";
+import { loadPullRequest, NotFound, type ChangedFile, type PullRequestData, type RunGh, type TreeEntry } from "../src/github.ts";
 import { createOverview, type Overview } from "../src/overview.ts";
 import type { Directory } from "../src/tree.ts";
 
@@ -19,6 +20,8 @@ export const recording = (name: string): Recording => JSON.parse(readFileSync(ne
 export const replay = (r: Recording): RunGh => async (args) => {
   const path = args.at(-1)!;
   if (path.includes("/files?")) return JSON.stringify([r.files.slice(0, 50), r.files.slice(50)]);
+  if (path.endsWith("/commits/HEAD")) return `${"d".repeat(40)}\n`;
+  if (path.includes("/contents/.github/")) throw new NotFound("Not found on GitHub.");
   if (path.includes("/contents/")) return r.attributes ?? "";
   if (path.includes("/git/trees/")) return JSON.stringify(path.includes(r.pull.base.sha) ? r.baseTree : r.headTree);
   return JSON.stringify(r.pull);
@@ -43,7 +46,7 @@ export function pullRequest(files: ChangedFile[], more: Partial<PullRequestData>
   const count = (key: "additions" | "deletions") => files.reduce((n, f) => n + f[key], 0);
   return {
     reference: { owner: "o", repo: "r", number: 1 }, title: "Title", author: null, description: "", descriptionHtml: null, baseCommit: "b".repeat(40), headCommit: "a".repeat(40),
-    totals: { files: files.length, additions: count("additions"), deletions: count("deletions") }, files, attributes: "", baseTree: [], headTree: [], ...more,
+    totals: { files: files.length, additions: count("additions"), deletions: count("deletions") }, files, attributes: "", projectRules: null, baseTree: [], headTree: [], ...more,
   };
 }
 
@@ -60,3 +63,9 @@ export function fakePrograms(programs: Record<string, string>): string {
   }
   return directory;
 }
+
+/** A program that answers like `gh` with the recorded Deno pull request and, if given, a rules file in the default branch. */
+export const fakeGh = (rules: string | null = null): string => `
+const d = JSON.parse(require("node:fs").readFileSync(${JSON.stringify(fileURLToPath(new URL("data/deno-37096.json", import.meta.url)))}, "utf8")), path = process.argv.at(-1), rules = ${JSON.stringify(rules)};
+if (path.includes("/contents/.github/") && rules === null) { console.error("gh: Not Found (HTTP 404)"); process.exit(1); }
+console.log(path.endsWith("/commits/HEAD") ? "${"d".repeat(40)}" : path.includes("/contents/.github/") ? rules : path.includes("/files?") ? JSON.stringify([d.files]) : path.includes("/contents/") ? d.attributes ?? "" : path.includes("/trees/") ? JSON.stringify(path.includes(d.pull.base.sha) ? d.baseTree : d.headTree) : JSON.stringify(d.pull));`;

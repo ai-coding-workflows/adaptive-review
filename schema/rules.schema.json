@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ai-coding-workflows.github.io/adaptive-review/rules.schema.json",
+  "title": "Rules file of Adaptive Review",
+  "description": "Describes a project: its areas, and the files that have to be read line by line. A file may have at most 64 KB and 300 path patterns in total.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string", "description": "The address of this schema, for editors. The tool does not load it." },
+    "areas": {
+      "type": "array",
+      "maxItems": 50,
+      "description": "Parts of the project, such as frontend and backend. A file belongs to the first area that matches.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "paths"],
+        "properties": {
+          "name": { "$ref": "#/definitions/name" },
+          "paths": { "$ref": "#/definitions/paths" }
+        }
+      }
+    },
+    "readLineByLine": {
+      "type": "array",
+      "maxItems": 200,
+      "description": "Files that reviewers have to read line by line. These rules add to the built-in ones.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "paths", "reason"],
+        "properties": {
+          "name": { "$ref": "#/definitions/name" },
+          "paths": { "$ref": "#/definitions/paths" },
+          "reason": { "type": "string", "maxLength": 300, "pattern": "\\S", "description": "Why a mistake here matters. Reviewers see this sentence." }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "name": { "type": "string", "maxLength": 60, "pattern": "\\S", "description": "A short name that reviewers see." },
+    "paths": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "description": "Patterns as in .gitattributes. `src/web/**` matches everything in a directory, `*.sql` matches file names in every directory.",
+      "items": { "type": "string", "maxLength": 200, "pattern": "\\S", "not": { "pattern": "^!|^\\./|/$" } }
+    }
+  }
+}

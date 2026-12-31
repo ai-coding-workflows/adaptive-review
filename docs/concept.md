@@ -112,11 +112,11 @@ The starting depth is separate from this. Someone who knows the project well mig
 - `npx review-tool github:owner/repository#184` also works for other people's repositories, without anyone there installing anything.
 - A PR only provides data.
 - In CI, analysis and publishing are separate.
+- Project rules come from the default branch, never from the pull request under review. Otherwise it could turn off its own required spots. Reviewers can add personal rules on their computer.
 - Hosting, AI provider and platform remain replaceable.
 
 **Proposed:**
 
-- The configuration comes from the target branch. Otherwise a PR could turn off its own required spots.
 - The tool does not run any code from the PR.
 - Text in the PR can contain instructions to the agent. The agent therefore gets no write access, and its findings are always suggestions.
 - Sign-in uses `gh`. A separate server is not needed at the start.

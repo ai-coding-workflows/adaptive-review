@@ -8,6 +8,7 @@ import { UserError } from "./errors.ts";
 import { loadPullRequest } from "./github.ts";
 import { toJson } from "./json.ts";
 import { createOverview } from "./overview.ts";
+import { readLocalRules, readPersonalRules } from "./own-rules.ts";
 import { toPage } from "./page.ts";
 import { parseReference } from "./reference.ts";
 import { toText } from "./text.ts";
@@ -15,7 +16,7 @@ import { visible } from "./visible.ts";
 
 const HELP = `Shows what a GitHub pull request consists of before you read its lines.
 
-Usage: adaptive-review <pull request> [--text | --json | --out <file>]
+Usage: adaptive-review <pull request> [--text | --json | --out <file>] [--rules <file>]
 
 The pull request is one of:
   "github:owner/repository#184"   in quotes, because of the #
@@ -26,6 +27,9 @@ Without an option, the overview opens as a page in your browser.
   --json        Print the complete overview as JSON
   --out <file>  Write the page to this file and do not open it. Use this if your
                 browser may not read the system's temporary directory
+  --rules <file>
+                Use this rules file in place of the project's, for example to
+                try it out before it is merged
   --help        Show this help
   --version     Show the version
 
@@ -42,7 +46,10 @@ async function main(args: string[]): Promise<void> {
   if ([values.text, values.json, values.out !== undefined].filter(Boolean).length > 1) throw new UserError("Use only one of --text, --json and --out.", 2);
   if (positionals.length !== 1) throw new UserError(`${positionals.length ? "Name only one pull request." : "Name a pull request."}\n\n${HELP}`, 2);
 
-  const overview = createOverview(await loadPullRequest(parseReference(positionals[0]!)));
+  const reference = parseReference(positionals[0]!);
+  const local = values.rules === undefined ? null : await readLocalRules(values.rules);
+  const personal = await readPersonalRules();
+  const overview = createOverview(await loadPullRequest(reference, undefined, { projectRules: !local }), { local, personal });
   if (values.json) return print(toJson(overview));
   if (values.text) return print(toText(overview));
   const page = toPage(overview);
@@ -63,7 +70,7 @@ function readOptions(args: string[]) {
     return parseArgs({
       args,
       allowPositionals: true,
-      options: { text: { type: "boolean" }, json: { type: "boolean" }, out: { type: "string" }, help: { type: "boolean", short: "h" }, version: { type: "boolean" } },
+      options: { text: { type: "boolean" }, json: { type: "boolean" }, out: { type: "string" }, rules: { type: "string" }, help: { type: "boolean", short: "h" }, version: { type: "boolean" } },
     });
   } catch (error) {
     throw new UserError(`${visible((error as Error).message)}\n\n${HELP}`, 2);

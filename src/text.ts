@@ -1,6 +1,6 @@
 import type { Overview } from "./overview.ts";
 import { visible } from "./visible.ts";
-import { bytes, categories, facts, fileRow, wentTo, reach, fileWords, lookup, NO_SPOTS, number, rowsIn, rowSums, SPOTS_TITLE, spotWords, stateWords, warnings, type Row } from "./wording.ts";
+import { bytes, categories, facts, fileRow, wentTo, reach, fileWords, areaName, lookup, noSpots, number, ruleName, sourceWords, rowsIn, rowSums, SPOTS_TITLE, spotWords, stateWords, warnings, type Row } from "./wording.ts";
 import type { Directory, Sums } from "./tree.ts";
 
 const WIDTH = 80;
@@ -21,7 +21,13 @@ export function toText(o: Overview): string {
     ...wrap(lines),
     ...(sizes ? wrap(sizes) : []),
     ...wrap(reach(o) ?? "").filter(Boolean),
+    ...sourceWords(o).flatMap(({ text }) => wrap(text)),
   ];
+
+  if (o.areas?.length) {
+    out.push("", ...line(0, "Areas", o.totals, stateWords(o.totals), true, true));
+    for (const { name, sums } of o.areas) out.push(...line(1, areaName(name), sums, stateWords(sums)));
+  }
 
   for (const c of categories(o)) {
     out.push("", ...line(0, c.title, c.directory.sums, [c.main && c.title.startsWith("Source") ? "" : c.note, stateWords(c.directory.sums)].filter(Boolean).join("; "), true, c.main));
@@ -34,10 +40,10 @@ export function toText(o: Overview): string {
     for (const path of o.requiredSpots) {
       const f = files.get(path)!;
       out.push("", `  ${visible(path)}`, ...wrap(spotWords(f), 4));
-      for (const rule of f.rules) out.push(...wrap(`${rule.name}: ${rule.reason}`, 4));
+      for (const rule of f.rules) out.push(...wrap(`${ruleName(rule)}: ${visible(rule.reason)}`, 4));
       out.push(`    ${f.url}`);
     }
-  } else out.push(NO_SPOTS.title, ...wrap(NO_SPOTS.text));
+  } else out.push(noSpots(o).title, ...wrap(noSpots(o).text));
   return `${out.join("\n")}\n`;
 
   function tree(d: Directory, depth: number): string[] {

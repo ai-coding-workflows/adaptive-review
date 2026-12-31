@@ -38,6 +38,7 @@ fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify(args) + "\\n");
 console.error("hint: a new version is available");
 const file = (n) => ({ filename: "f" + n, status: "modified", additions: 1, deletions: 0, patch: "", contents_url: "https://x/?ref=${HEAD}" });
 if (path.includes("/files?")) console.log(JSON.stringify([[file(1), file(2)], [file(3)]]));
+else if (path.endsWith("/commits/HEAD")) console.log("${NEXT}");
 else if (path.includes("/contents/")) { console.error("gh: Not Found (HTTP 404)"); process.exit(1); }
 else if (path.includes("/trees/")) console.log(JSON.stringify({ truncated: false, tree: [] }));
 else console.log(JSON.stringify({ title: "T", body: null, additions: 3, deletions: 0, changed_files: 3, base: { sha: "${"b".repeat(40)}" }, head: { sha: "${HEAD}" } }));`,
@@ -48,7 +49,8 @@ else console.log(JSON.stringify({ title: "T", body: null, additions: 3, deletion
   assert.equal(data.description, "");
   const { readFileSync } = await import("node:fs");
   const calls = readFileSync(log, "utf8").trim().split("\n").map((line) => JSON.parse(line) as string[]);
-  assert.equal(calls.length, 5);
+  assert.equal(data.projectRules, null);
+  assert.equal(calls.length, 7);
   for (const args of calls) {
     assert.deepEqual(args.slice(0, 5), ["api", "--hostname", "github.com", "--method", "GET"]);
     assert.ok(!args.some((a) => /^(-f|-F|--field|--raw-field|--input)/.test(a)));

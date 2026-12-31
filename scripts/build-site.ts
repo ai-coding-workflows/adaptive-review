@@ -3,11 +3,12 @@
  *   npm run site
  * Loads the pull requests from GitHub, so it needs `gh` like the tool itself.
  */
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { escape } from "../src/description.ts";
 import { loadPullRequest } from "../src/github.ts";
 import { createOverview, type Overview } from "../src/overview.ts";
 import { toPage } from "../src/page.ts";
+import { THEME_STYLE, THEME_SWITCH } from "../src/style.ts";
 import { parseReference } from "../src/reference.ts";
 import { visible } from "../src/visible.ts";
 import { count, number, parts } from "../src/wording.ts";
@@ -67,11 +68,13 @@ export const startPage = (examples: Example[], date: string): string => `<!docty
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Shows what a GitHub pull request consists of before you read its lines.">
 <title>Adaptive Review</title>
-<style>${STYLE}</style>
+<style>${STYLE}${THEME_STYLE}</style>
 <main>
+${THEME_SWITCH}
 <h1>Adaptive Review</h1>
 <p class="lead">Shows what a GitHub pull request consists of before you read its lines: how large it is, where it concentrates, what is new, changed, moved or deleted, and which files need to be read line by line.</p>
-<p>It works with fixed rules and without AI. This is an early version. <a href="${REPOSITORY}">Source and documentation on GitHub</a></p>
+<p>It works with fixed rules and without AI. <a href="${REPOSITORY}">Source and documentation on GitHub</a></p>
+<p>This is a small research project in an early version. Feedback is welcome: <a href="${REPOSITORY}/issues">open an issue</a> and say what helped or misled you.</p>
 <h2>Examples</h2>
 <p>Real pull requests from public projects. Each page is exactly what the command creates.</p>
 <ul>
@@ -81,6 +84,7 @@ ${examples.map(item).join("\n")}
 <p>You need <a href="https://nodejs.org">Node.js</a> 24 or newer and the <a href="https://cli.github.com">GitHub command-line tool</a>, signed in with <code>gh auth login</code>.</p>
 <pre tabindex="0"><code>npx adaptive-review https://github.com/owner/repository/pull/184</code></pre>
 <p>The overview opens in your browser. The tool only reads from GitHub, never runs code from the pull request and sends nothing anywhere else.</p>
+<p>A project can <a href="${REPOSITORY}#rules">describe its own areas and critical paths</a> in a rules file.</p>
 <p class="soft">Examples created on ${escape(date)}. Titles and descriptions belong to the authors of the pull requests. The projects shown are not affiliated with Adaptive Review.</p>
 </main>
 </html>
@@ -94,5 +98,7 @@ if (import.meta.main) {
   mkdirSync(target);
   for (const { name, overview } of examples) writeFileSync(new URL(`${name}.html`, target), toPage(overview));
   writeFileSync(new URL("index.html", target), startPage(examples, new Date().toISOString().slice(0, 10)));
+  // The address in `$id` of the schema. Rules files name it, so it must not change.
+  copyFileSync(new URL("../schema/rules.schema.json", import.meta.url), new URL("rules.schema.json", target));
   console.log(target.pathname);
 }
