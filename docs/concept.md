@@ -154,7 +154,7 @@ Every milestone delivers something that can be tried out. There are no dates bec
 | Interface language? | English, with the agent's texts in the reviewers' language | Milestone 1 |
 | Which agent first? | The one the reviewers already use. The tool only reads the JSON | Milestone 2 |
 | First language for the symbols? | TypeScript | Milestone 3 |
-| Name? | `adaptive-review` is not taken on npm (December 2026) | Publication |
+| Name? | `adaptive-review`, also on npm (decided) | Publication |
 
 ## Evidence
 

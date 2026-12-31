@@ -13,13 +13,13 @@ This is an early version (milestone 1 in [docs/concept.md](docs/concept.md)). It
 You need [Node.js](https://nodejs.org) 24 or newer and the [GitHub command-line tool](https://cli.github.com), signed in with `gh auth login`.
 
 ```bash
-npx --allow-git=root github:ai-coding-workflows/adaptive-review https://github.com/denoland/deno/pull/37096
+npx adaptive-review https://github.com/denoland/deno/pull/37096
 ```
 
-`npx` downloads and builds the tool on the first run. npm 12 only installs from Git repositories with `--allow-git=root`, which applies to this one command. To have it as the command `adaptive-review`, which the rest of this page uses, install it:
+To have it as the command `adaptive-review`, which the rest of this page uses, install it:
 
 ```bash
-npm install --global --allow-git=root github:ai-coding-workflows/adaptive-review
+npm install --global adaptive-review
 ```
 
 The page opens in your browser. The short form needs quotes, because some shells treat `#` as a special character:
@@ -56,11 +56,11 @@ jobs:
       - uses: ai-coding-workflows/adaptive-review@main
 ```
 
-For every pull request, the summary of the run shows the overview as text and links to the complete page. The action only informs: Required spots do not make it fail.
+For every pull request, the summary of the run shows the overview as text. The action only informs: Required spots do not make it fail.
 
 - `@main` always uses the newest state. To decide yourself when it changes, put the full hash of a commit there instead.
-- Everyone who can read the repository can open the page. GitHub deletes it after the time set for artifacts, usually 90 days.
-- To choose a pull request yourself, set the input `pull-request` to its address. The output `page-url` is the address of the page.
+- To also get the complete page, set the input `store-page` to `true`. The summary then links to it, everyone who can read the repository can open it, and GitHub deletes it after one day. The output `page-url` is its address.
+- To choose a pull request yourself, set the input `pull-request` to its address.
 - Runners of your own need the GitHub command-line tool. GitHub Enterprise Server is not supported.
 
 ## What it does with your data
@@ -86,6 +86,8 @@ After cloning the repository, `npm install` also builds the tool. Run it with `n
 | `npm run compare` | Compares the overview with GitHub's totals for 100 public pull requests ([result](docs/acceptance/results.md)) |
 | `npm run site` | Creates the website with the examples in `site/` |
 | `npm run record -- owner/repository#1` | Records test data from GitHub |
+
+To release a new version, run `npm version patch` (or `minor`) and push the commit and its tag. The workflow `release.yml` publishes it on npm.
 
 After an intended change of the text output, `UPDATE=1 npm test` writes the expected files again. Changes to the product are planned with OpenSpec in `openspec/`.
 

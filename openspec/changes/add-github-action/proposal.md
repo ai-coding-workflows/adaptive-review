@@ -7,7 +7,7 @@ Reviewers have to run the command themselves for every pull request. A project t
 ## What Changes
 
 - **A GitHub Action creates the overview for a pull request.** A project adds one short workflow file.
-- **The result is in the summary of the run,** with a link to the complete page as an artifact.
+- **The result is in the summary of the run,** on request with a link to the complete page.
 - **It only informs.** What the overview contains never makes the run fail.
 
 Out of scope: comments in the pull request, because they need write access, and rules of the project itself.

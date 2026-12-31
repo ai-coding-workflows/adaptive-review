@@ -8,6 +8,9 @@ inputs:
   pull-request:
     description: Address of the pull request. By default, the one that started the workflow.
     default: ${{ github.event.pull_request.html_url }}
+  store-page:
+    description: Set to true to store the complete page for one day and link to it in the summary
+    default: "false"
   token:
     description: Token with read access to the contents and pull requests of the repository
     default: ${{ github.token }}
@@ -17,7 +20,7 @@ outputs:
     description: Path of the complete page on the runner
     value: ${{ steps.overview.outputs.page }}
   page-url:
-    description: Address of the page. Only opens for signed-in users who may read the repository
+    description: Address of the page, empty unless it is stored. Only opens for signed-in users who may read the repository
     value: ${{ steps.upload.outputs.artifact-url }}
 
 runs:
@@ -34,11 +37,13 @@ runs:
         PULL_REQUEST: ${{ inputs.pull-request }}
         GH_TOKEN: ${{ inputs.token }}
     - id: upload
+      if: ${{ inputs.store-page == 'true' }}
       uses: actions/upload-artifact@v7
       with:
         path: ${{ steps.overview.outputs.page }}
         archive: false
         overwrite: true
+        retention-days: 1
         if-no-files-found: error
     # The text also helps if the page could not be stored.
     - if: ${{ !cancelled() && steps.overview.outcome == 'success' }}
