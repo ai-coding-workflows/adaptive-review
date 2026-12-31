@@ -8,9 +8,11 @@ export type GeneratedMark = boolean | null;
 /** `**` stands for any number of directories. */
 type Segment = Token[] | "**";
 
-interface Rule {
+interface Pattern {
   segments: Segment[];
   anyDirectory: boolean;
+}
+interface Rule extends Pattern {
   mark: GeneratedMark;
 }
 
@@ -34,21 +36,41 @@ export function generatedMarks(attributes: string): (path: string) => GeneratedM
     for (const attribute of rest.split(/[ \t]+/)) if (MARKS.has(attribute)) mark = MARKS.get(attribute);
     // As in Git, a pattern for a directory does not apply to the files in it.
     if (mark === undefined || pattern.endsWith("/")) continue;
-    const parts = (pattern.startsWith("/") ? pattern.slice(1) : pattern).split("/");
-    const segments = parts.map((part): Segment => (part === "**" && parts.length > 1 ? "**" : tokens(part)));
-    // `directory/**` means everything inside, so at least one more segment has to follow.
-    if (segments.at(-1) === "**") segments.push(tokens("*"));
-    rules.push({ segments, anyDirectory: !pattern.includes("/"), mark });
+    rules.push({ ...compile(pattern), mark });
   }
   return (path) => {
-    const segments = path.split("/");
+    const segments = split(path);
     for (let i = rules.length - 1; i >= 0; i--) {
       const rule = rules[i]!;
-      const matches = matchPath(rule.segments, rule.anyDirectory ? segments.slice(-1) : segments);
-      if (matches) return rule.mark;
+      if (matchPath(rule, segments)) return rule.mark;
     }
     return null;
   };
+}
+
+/** Returns a function that says whether a path matches one of the patterns. */
+export function anyPattern(patterns: string[]): (path: string) => boolean {
+  const compiled = patterns.map(compile);
+  return (path) => {
+    const segments = split(path);
+    return compiled.some((pattern) => matchPath(pattern, segments));
+  };
+}
+
+/** The characters of each part of a path. Many patterns check the same path one after another, so the last one is kept. */
+function split(path: string): string[][] {
+  if (path !== lastPath) [lastPath, lastSegments] = [path, path.split("/").map((segment) => [...segment])];
+  return lastSegments;
+}
+let lastPath = "";
+let lastSegments: string[][] = [[]];
+
+function compile(pattern: string): Pattern {
+  const parts = (pattern.startsWith("/") ? pattern.slice(1) : pattern).split("/");
+  const segments = parts.map((part): Segment => (part === "**" && parts.length > 1 ? "**" : tokens(part)));
+  // `directory/**` means everything inside, so at least one more segment has to follow.
+  if (segments.at(-1) === "**") segments.push(tokens("*"));
+  return { segments, anyDirectory: !pattern.includes("/") };
 }
 
 function splitLine(line: string): [string, string] {
@@ -129,8 +151,9 @@ function wildcard<P, T>(pattern: P[], text: T[], isStar: (p: P) => boolean, one:
   return p === pattern.length;
 }
 
-const matchSegment = (pattern: Token[], text: string): boolean => wildcard(pattern, [...text], (p) => p.kind === "star", matchesOne);
+const isStar = (token: Token): boolean => token.kind === "star";
+const matchSegment = (pattern: Token[], text: string[]): boolean => wildcard(pattern, text, isStar, matchesOne);
 
-function matchPath(pattern: Segment[], path: string[]): boolean {
-  return wildcard(pattern, path, (p) => p === "**", (p, text) => p !== "**" && matchSegment(p, text));
+function matchPath({ segments, anyDirectory }: Pattern, path: string[][]): boolean {
+  return wildcard(segments, anyDirectory ? path.slice(-1) : path, (p) => p === "**", (p, text) => p !== "**" && matchSegment(p, text));
 }

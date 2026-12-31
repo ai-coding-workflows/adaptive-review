@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ai-coding-workflows.github.io/adaptive-review/rules.schema.json",
+  "areas": [
+    { "name": "Tests", "paths": ["test/**"] },
+    { "name": "Tool", "paths": ["src/**", "schema/**"] },
+    { "name": "Plans and documents", "paths": ["openspec/**", "docs/**", "*.md"] },
+    { "name": "Action, website and release", "paths": ["action.yml", "scripts/**", ".github/**", "package.json", "package-lock.json"] }
+  ],
+  "readLineByLine": [
+    {
+      "name": "Foreign text",
+      "paths": ["src/description.ts", "src/visible.ts"],
+      "reason": "Keeps text from pull requests from running or faking anything on the page."
+    },
+    {
+      "name": "Requests to GitHub",
+      "paths": ["src/github.ts", "src/reference.ts"],
+      "reason": "Decides what is sent to GitHub with the reviewer's sign-in."
+    },
+    { "name": "Action", "paths": ["action.yml", "scripts/action.ts"], "reason": "Runs in the CI of other projects." },
+    { "name": "Package", "paths": ["package.json"], "reason": "Decides what gets published on npm and which scripts run." }
+  ]
+}

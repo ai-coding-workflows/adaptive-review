@@ -136,7 +136,7 @@ The number is a `<details>` element next to the directory. CSS hides it while th
 
 - **Result:** 22 of 94 pull requests have required spots, with a median of 2 and at most 10 files.
 - **Agent instructions and Git hooks** act on the machine of whoever checks out the project. They matched 1 of the 94 pull requests, with two skill files, so they add little noise. This sample cannot show whether the list of names is complete. Hooks inside `package.json` are not recognized, because the rules only see paths.
-- **Not configurable yet:** Own rules follow in milestone 5. They will come from the reviewer's side, because a pull request must not switch off its own checks.
+- **Not configurable yet:** Own rules follow with the change `add-project-rules`. They come from the default branch or the reviewer's computer, because a pull request must not switch off its own checks.
 - **Dependency lists such as `package.json` are left out.** They would raise this to 44 pull requests and up to 64 files. Marking that much makes the mark worthless.
 - **"Session" and "sandbox" are left out.** The three matches for "session" had nothing to do with signing in, and "sandbox" alone would add 34 files.
 - **Deleted tests are not a rule.** The only match was test data that had moved. The composition still shows deleted files.

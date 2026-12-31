@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { UserError } from "./errors.ts";
 import { formatReference, type Reference } from "./reference.ts";
+import { PROJECT_FILE } from "./rules-file.ts";
 import { visible } from "./visible.ts";
 
 /** Runs `gh` with the given arguments and returns its standard output. */
@@ -38,6 +39,8 @@ export interface PullRequestData {
   files: ChangedFile[];
   /** The root `.gitattributes` of the base commit, or an empty string. */
   attributes: string;
+  /** The project's rules file in the default branch, null if there is none, or why it could not be loaded. */
+  projectRules: { text: string; commit: string } | { problem: string } | null;
   /** The complete project before and after the change, or null if GitHub does not deliver all of it. */
   baseTree: TreeEntry[] | null;
   headTree: TreeEntry[] | null;
@@ -68,7 +71,7 @@ interface GhTree {
   tree: { path: string; type: string; sha: string; size?: number }[];
 }
 
-class NotFound extends UserError {}
+export class NotFound extends UserError {}
 
 export const runGh: RunGh = (args) =>
   new Promise((resolve, reject) => {
@@ -101,7 +104,7 @@ const get = (run: RunGh, path: string, ...options: string[]): Promise<string> =>
   run(["api", "--hostname", "github.com", "--method", "GET", ...options, path]);
 
 /** Loads everything the overview needs. Only sends reading requests. */
-export async function loadPullRequest(reference: Reference, run: RunGh = runGh): Promise<PullRequestData> {
+export async function loadPullRequest(reference: Reference, run: RunGh = runGh, options: { projectRules?: boolean } = {}): Promise<PullRequestData> {
   const repo = `repos/${reference.owner}/${reference.repo}`;
   let state = await loadChanges(repo, reference, run);
   if (!state.consistent) state = await loadChanges(repo, reference, run);
@@ -109,8 +112,9 @@ export async function loadPullRequest(reference: Reference, run: RunGh = runGh):
     throw new UserError(`${formatReference(reference)} changed twice while it was being loaded. Try again in a moment.`);
   }
   const { pull, files } = state;
-  const [attributes, baseTree, headTree] = await Promise.all([
+  const [attributes, projectRules, baseTree, headTree] = await Promise.all([
     orWhenMissing(get(run, `${repo}/contents/.gitattributes?ref=${pull.base.sha}`, "-H", "Accept: application/vnd.github.raw+json"), ""),
+    options.projectRules === false ? null : loadProjectRules(repo, run),
     loadTree(repo, pull.base.sha, run),
     loadTree(repo, pull.head.sha, run),
   ]);
@@ -132,6 +136,7 @@ export async function loadPullRequest(reference: Reference, run: RunGh = runGh):
       hasPatch: f.patch !== undefined,
     })),
     attributes,
+    projectRules,
     baseTree,
     headTree,
   };
@@ -154,6 +159,19 @@ async function loadChanges(repo: string, reference: Reference, run: RunGh) {
     return !commit || commit === pull.head.sha;
   });
   return { pull, files, consistent };
+}
+
+/** Never from the pull request or its target branch, because its author could control both. `HEAD` stands for the default branch. */
+async function loadProjectRules(repo: string, run: RunGh): Promise<PullRequestData["projectRules"]> {
+  try {
+    const commit = (await get(run, `${repo}/commits/HEAD`, "-H", "Accept: application/vnd.github.sha")).trim();
+    if (!/^[0-9a-f]{40,64}$/.test(commit)) return { problem: "GitHub did not name the newest commit of the default branch." };
+    const text = await orWhenMissing(get(run, `${repo}/contents/${PROJECT_FILE}?ref=${commit}`, "-H", "Accept: application/vnd.github.raw+json"), null);
+    return text === null ? null : { text, commit };
+  } catch (error) {
+    if (!(error instanceof UserError)) throw error;
+    return { problem: error.message };
+  }
 }
 
 async function loadTree(repo: string, commit: string, run: RunGh): Promise<TreeEntry[] | null> {

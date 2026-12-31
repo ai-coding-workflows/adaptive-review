@@ -1,10 +1,10 @@
 import { STATES, type State } from "./classify.ts";
 import { escape } from "./description.ts";
 import type { Overview, OverviewFile } from "./overview.ts";
-import { STYLE } from "./style.ts";
+import { STYLE, THEME_STYLE, THEME_SWITCH } from "./style.ts";
 import { parentOf, type Directory, type Neighbors, type Sums } from "./tree.ts";
 import { visible, visibleLines } from "./visible.ts";
-import { awayRow, bytes, cameFrom, categories, count, directoryRow, fileNote, fileRow, growth, leftBelow, lookup, newShare, NO_SPOTS, number, parts, reach, rowFiles, rowsIn, rowSums, SPOTS_TITLE, spotWords, usedStates, warnings, wentTo, type Row } from "./wording.ts";
+import { areaName, awayRow, bytes, cameFrom, categories, count, directoryRow, fileNote, fileRow, growth, leftBelow, lookup, newShare, noSpots, number, originWords, parts, reach, rowFiles, rowsIn, rowSums, ruleName, sourceWords, SPOTS_TITLE, spotWords, usedStates, warnings, wentTo, type Row } from "./wording.ts";
 
 /** A full bar stands for at least this many lines, so that small pull requests look small. */
 const FULL_BAR = 500;
@@ -53,8 +53,9 @@ export function toPage(o: Overview): string {
     `<meta name="viewport" content="width=device-width">`,
     `<meta name="color-scheme" content="light dark">`,
     `<title>${foreign(pullRequest.reference)}</title>`,
-    `<style>${STYLE}${columns()}${highlights()}</style>`,
+    `<style>${STYLE}${THEME_STYLE}${columns()}${highlights()}</style>`,
     `<header>`,
+    THEME_SWITCH,
     `<h1>${foreign(pullRequest.title)}</h1>`,
     `<p class="facts"><a href="${escape(pullRequest.url)}" target="_blank" rel="noreferrer">${foreign(pullRequest.reference)}</a> at commit ${foreign(pullRequest.headCommit.slice(0, 10))}</p>`,
     ...warnings(o).map((w) => `<p class="warning"><b>Warning:</b> ${escape(w)}</p>`),
@@ -64,6 +65,7 @@ export function toPage(o: Overview): string {
     `</header>`,
     `<main>`,
     o.files.length ? `<div class="row head" aria-hidden="true"><span></span><span></span><span class="n" title="Added plus deleted lines, as GitHub counts them. A modified line counts as one of each. Files without lines, such as images, show their size.">lines</span><span class="marks">${marks.map((m) => `<b class="${m}" title="${HEADINGS[m]}">${SYMBOLS[m]}</b>`).join("")}</span></div>` : "",
+    areas(),
     ...categories(o).map((c) => {
       const scale = Math.max(FULL_BAR, ...rowsIn(c.directory, files).map((row) => rowSums(row).lines));
       const root = directoryRow("", c.directory);
@@ -94,12 +96,22 @@ export function toPage(o: Overview): string {
     const tiles = parts(o).filter(([name, amount]) => amount || name === "source" || name === "tests").map(([name, amount]) => `<div><dt>${name}</dt><dd>${number(amount)}</dd></div>`);
     if (uncounted.files) tiles.push(`<div><dt>${count(uncounted.files, "file")} without lines</dt><dd>${bytes(uncounted.size)}</dd><dd class="note">${escape(growth(o))}</dd></div>`);
     const touched = reach(o);
+    const sources = sourceWords(o).map(({ text, url }) => `<p class="facts">${url ? `<a href="${escape(url)}" target="_blank" rel="noreferrer">${escape(text)}</a>` : escape(text)}</p>`).join("");
     return [
       `<section class="measure"><div class="total"><p><b>${number(lines)}</b> changed ${lines === 1 ? "line" : "lines"} in <b>${count(n, "file")}</b></p>`,
       `<div class="ruler${lines > 10 ** RULER ? " beyond" : ""}" aria-hidden="true"><div><i style="width:${at}%"></i></div><p>${ticks}</p></div>`,
-      `${touched ? `<p class="facts">${escape(touched)}</p>` : ""}</div>`,
+      `${touched ? `<p class="facts">${escape(touched)}</p>` : ""}${sources}</div>`,
       `<dl>${tiles.join("")}</dl></section>`,
     ].join("\n");
+  }
+
+  /** One row for each area, on top of the tree and with its columns. */
+  function areas(): string {
+    if (!o.areas?.length) return "";
+    const scale = Math.max(FULL_BAR, ...o.areas.map((a) => a.sums.lines));
+    const own = row(`<h2>Areas</h2>`, o.totals, `<span class="scale">full bar = ${number(scale)} lines</span>`, cells({ ...o.totals, movedAway: 0 }), "", true);
+    const rows = o.areas.map((a) => withReasons(`<div class="row area" style="--depth:0">${row(escape(areaName(a.name)), a.sums, bar(a.sums, scale), cells(a.sums))}</div>`, a.files.map((p) => files.get(p)!), 0));
+    return details(own, 0, `<div class="in">${rows.join("\n")}</div>`, true, o.files, "c-areas");
   }
 
   /** Two radio buttons, because the page has no scripts. The style sheet reads which one is chosen. */
@@ -236,15 +248,15 @@ export function toPage(o: Overview): string {
   function withReasons(own: string, below: OverviewFile[], depth: number): string {
     const found = below.filter((f) => f.rules.length);
     if (!found.length) return own;
-    const list = found.map((f) => `<li class="${markOf(f).trim()}">${diffLink(f, visible(f.path))} <small>${escape(f.rules.map((r) => `${r.name}: ${r.reason}`).join(" "))}${below.length > 1 ? ` · <a href="#f-${id(f)}">show in the tree</a>` : ""}</small></li>`);
+    const list = found.map((f) => `<li class="${markOf(f).trim()}">${diffLink(f, visible(f.path))} <small>${escape(f.rules.map((r) => `${ruleName(r)}: ${visible(r.reason)}`).join(" "))}${below.length > 1 ? ` · <a href="#f-${id(f)}">show in the tree</a>` : ""}</small></li>`);
     return `<div class="item">${own}<details class="more why" style="--depth:${depth}"><summary>${number(found.length)} to read</summary><ul>${list.join("")}</ul></details></div>`;
   }
 
   function spots(): string {
-    if (!o.requiredSpots.length) return `<section id="read"><h2>${NO_SPOTS.title}</h2><p>${NO_SPOTS.text}</p></section>`;
+    if (!o.requiredSpots.length) return `<section id="read"><h2>${noSpots(o).title}</h2><p>${noSpots(o).text}</p></section>`;
     const list = o.requiredSpots.map((path) => {
       const f = files.get(path)!;
-      const rules = f.rules.map((r) => `<li><b>${escape(r.name)}.</b> ${escape(r.reason)}</li>`).join("");
+      const rules = f.rules.map((r) => `<li><b>${foreign(r.name)}.</b> ${foreign(r.reason)}${originWords(r) ? ` <small>${originWords(r)}</small>` : ""}</li>`).join("");
       return `<li class="spot${markOf(f)}">${diffLink(f, visible(path))} <small>${spotWords(f)} · <a href="#f-${id(f)}">show in the tree</a></small><ul>${rules}</ul></li>`;
     });
     return `<section id="read"><h2>${SPOTS_TITLE}</h2><ul class="list">${list.join("\n")}</ul></section>`;

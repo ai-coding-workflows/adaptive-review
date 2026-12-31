@@ -1,5 +1,6 @@
 import { STATES, type State } from "./classify.ts";
 import type { Overview, OverviewFile } from "./overview.ts";
+import type { MatchedRule } from "./rules.ts";
 import { parentOf, sum, VISIBLE_DIRECTORIES, VISIBLE_FILES, type Directory, type Sums } from "./tree.ts";
 import { visible } from "./visible.ts";
 
@@ -163,11 +164,25 @@ export function warnings(o: Overview): string[] {
     out.push(`This overview is incomplete. GitHub did not deliver ${count(files, "file")} with ${number(additions)} added and ${count(deletions, "deleted line")}. All numbers below leave them out.`);
   }
   if (!o.projectTreeComplete) out.push("GitHub did not deliver the complete project. File sizes and unchanged neighbors are missing.");
+  for (const { origin, file, problem } of o.ruleSources) if (problem) out.push(`The ${origin} rules in ${visible(file)} do not apply. ${problem}`);
   return out;
 }
 
-export const NO_SPOTS = {
-  title: "No built-in rule matched",
+/** Says which rules files apply. The commit only exists for the project's file. */
+export const sourceWords = (o: Overview): { text: string; url: string | null }[] =>
+  o.ruleSources.filter((s) => !s.problem).map(({ origin, file, commit, url }) => {
+    if (origin === "project") return { text: `Project rules from the default branch at commit ${commit!.slice(0, 10)}`, url };
+    return { text: origin === "local" ? `Local rules from ${visible(file)}, in place of the project's rules` : `Personal rules from ${visible(file)}`, url };
+  });
+
+const ORIGINS = { "built-in": "", project: "project rule", personal: "personal rule", local: "local rule" };
+export const originWords = (rule: MatchedRule): string => ORIGINS[rule.origin];
+export const ruleName = (rule: MatchedRule): string => `${visible(rule.name)}${rule.origin === "built-in" ? "" : ` (${originWords(rule)})`}`;
+
+export const areaName = (name: string | null): string => (name === null ? "Everything else" : visible(name));
+
+export const noSpots = (o: Overview): { title: string; text: string } => ({
+  title: o.ruleSources.some((s) => !s.problem) ? "No rule matched" : "No built-in rule matched",
   text: "This does not mean there is nothing to check. The rules only know a few critical areas.",
-};
+});
 export const SPOTS_TITLE = "Read these line by line";

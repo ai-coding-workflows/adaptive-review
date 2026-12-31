@@ -18,6 +18,8 @@ Characters that control the terminal or change the reading direction are escaped
 | `totals` | [Sums](#sums) of the whole pull request, plus `additions`, `deletions`, `sizeBefore` and `sizeAfter` |
 | `parts` | `source`, `tests`, `deleted` and `other`, each with `files` and `lines`. Every file belongs to exactly one part |
 | `requiredSpots` | Paths of the files to read line by line, largest first |
+| `ruleSources` | The rules files that were used: `origin` (`project`, `personal` or `local`), `file`, `commit` and `url` (only for the project's file, otherwise `null`), and `problem`, which says why none of its rules apply, or is `null` |
+| `areas` | `null` if no areas are defined. Otherwise each area with changes, largest first: `name`, [`sums`](#sums) and `files` (paths). The last one has the `name` `null` if files belong to no area. Every file belongs to exactly one |
 | `moves` | Moved files, grouped by `from` and `to`. `files` contains the new paths |
 | `tree` | `main` and `other`, each a [directory](#directory). `other` contains docs, assets and generated files, or is `null` if there are none or if they form the main tree |
 | `files` | Every changed [file](#file), sorted by path |
@@ -34,7 +36,7 @@ Lines are always added plus deleted lines. Sizes are in bytes.
 | `content` | `source`, `tests` or `other`, regardless of the state |
 | `kind` | For `other`: `lockfile`, `generated`, `asset`, `binary`, `documentation` or `translation`. Otherwise `null` |
 | `size` | `before` and `after`, only for files whose content changed but whose lines cannot be counted. Otherwise `null` |
-| `rules` | `name` and `reason` of every matching rule. A file with rules is a required spot |
+| `rules` | `name`, `reason` and `origin` (`built-in`, `project`, `personal` or `local`) of every matching rule. A file with rules is a required spot |
 | `url` | The diff of this file on GitHub |
 
 ## Directory

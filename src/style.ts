@@ -1,3 +1,13 @@
+/** Turns the colors around, starting with what the system is set to. Works without a script, so it only lasts as long as the page is open. */
+export const THEME_SWITCH = `<label class="theme" title="Switch between light and dark"><input type="checkbox" id="theme" aria-label="Switch between light and dark"><i></i></label>`;
+export const THEME_STYLE = `
+@media(prefers-color-scheme:light){:root:has(#theme:checked){color-scheme:dark}}
+@media(prefers-color-scheme:dark){:root:has(#theme:checked){color-scheme:light}}
+.theme{float:right;position:relative;margin:0 0 4px 16px;padding:6px;border-radius:6px;cursor:pointer}.theme:hover{background:var(--band)}.theme input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.theme i{display:block;box-sizing:border-box;width:16px;height:16px;border:1.5px solid var(--soft);border-radius:50%;background:linear-gradient(90deg,var(--soft) 50%,transparent 0)}.theme:has(:checked) i{transform:rotate(180deg)}.theme:has(:focus-visible){outline:2px solid var(--link);outline-offset:1px}
+@media(forced-colors:active){.theme{display:none}}@media print{.theme{display:none}}
+`;
+
 /** Colors: amber for new, blue for changed, an amber outline for moved here, a gray outline for the place left, hatched gray for deleted, red only for required spots. */
 export const STYLE = `
 :root{color-scheme:light dark;--page:light-dark(#fff,#15171a);--text:light-dark(#191919,#e8e8e8);--soft:light-dark(#5f5f5f,#a9adb3);--line:light-dark(#efefef,#2a2d32);
@@ -40,6 +50,7 @@ body:has(#by-name:checked) .in{display:flex;flex-direction:column;reading-flow:f
 .order span{display:block;padding:3px 10px;border:1px solid var(--gap);color:var(--soft)}.order label:first-of-type span{border-radius:5px 0 0 5px}.order label:last-of-type span{border-radius:0 5px 5px 0;border-left:0}.order input:checked+span{background:var(--band);color:var(--text);font-weight:600}.order input:focus-visible+span{outline:2px solid var(--changed);outline-offset:1px}
 .item{position:relative}.why{padding:0}.why>summary{position:absolute;top:0;right:124px;width:82px;height:32px;line-height:32px;color:var(--read);font-weight:600;white-space:nowrap}.why ul{border-left:4px solid var(--read);margin:4px 0 8px calc(var(--depth,0)*20px + 17px);padding:2px 10px}.why li{overflow-wrap:anywhere;padding:3px 0}
 details[open]+.why{display:none}
+.area .name::before{width:17px}
 .hidden{position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:900.02px){.unit{position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 .category>summary{background:var(--band)}.category>summary h2{display:inline;font-size:15px;font-weight:650;margin:0}main>*+*{margin-top:18px}main>.head+*{margin-top:2px}
