@@ -1,6 +1,6 @@
 {
   "name": "adaptive-review",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shows what a GitHub pull request consists of before you read its lines",
   "license": "GPL-3.0-or-later",
   "type": "module",
