@@ -39,6 +39,30 @@ If your browser may not read the system's temporary directory, use `--out`.
 
 The command ends with status 0 on success, 1 if the overview could not be created, and 2 if the input is wrong.
 
+## Use in GitHub Actions
+
+Add this file to your repository as `.github/workflows/adaptive-review.yml`:
+
+```yaml
+name: Adaptive Review
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  overview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ai-coding-workflows/adaptive-review@main
+```
+
+For every pull request, the summary of the run shows the overview as text and links to the complete page. The action only informs: Required spots do not make it fail.
+
+- `@main` always uses the newest state. To decide yourself when it changes, put the full hash of a commit there instead.
+- Everyone who can read the repository can open the page. GitHub deletes it after the time set for artifacts, usually 90 days.
+- To choose a pull request yourself, set the input `pull-request` to its address. The output `page-url` is the address of the page.
+- Runners of your own need the GitHub command-line tool. GitHub Enterprise Server is not supported.
+
 ## What it does with your data
 
 - It only reads from GitHub, through `gh` and with your existing sign-in. It never sees your token and sends nothing anywhere else.
