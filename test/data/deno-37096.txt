@@ -1,0 +1,43 @@
+feat(publish): run the jsr CLI for `deno publish` and `deno pack`
+denoland/deno#37096 at commit 4d34e3aaf0
+https://github.com/denoland/deno/pull/37096
+
+102 files: 14 new (5 % of the lines), 70 changed, 18 deleted
+11,428 changed lines: 535 source · 320 tests · 10,520 in deleted files · 53
+docs, assets, generated
+Touches 88 of 473 existing project files
+
+Source and tests                          11,375  changed lines; 14 new, 68
+                                                  changed, 18 deleted
+  cli/                                    11,027  1 new, 10 changed, 18 deleted
+    tools/                                10,492  1 new, 1 changed, 17 deleted;
+                                                  1 TO READ
+    util/                                     43  1 changed
+    args/                                      9  1 changed
+    8 files directly here                    483  7 changed, 1 deleted
+  tests/                                     320  12 new, 54 changed; tests
+  tools/                                      18  1 new, 1 changed
+  .github/workflows/                           7  1 changed; 1 TO READ
+  libs/cli_parser/src/                         3  2 changed
+
+Docs, assets, generated                       53  changed lines; 2 generated; 2
+                                                  changed; 1 TO READ
+
+Read these line by line
+
+  cli/tools/publish/auth.rs
+    deleted file, 67 changed lines
+    Access control: A mistake here can let the wrong people in.
+    https://github.com/denoland/deno/pull/37096/files#diff-a2c0504f1bc4ee7ab77f4077d5b38c0981baf3cb0fe020223f122cc2e2f3c788
+
+  .github/workflows/ci.generated.yml
+    changed file, 36 changed lines
+    CI and release workflows: Runs with access to secrets and decides what gets
+    released.
+    https://github.com/denoland/deno/pull/37096/files#diff-0366bfd1aa2cae965d8e1b4921642b5171d2462f8482bcf4edf4d4be4ef4b10e
+
+  .github/workflows/ci.ts
+    changed file, 7 changed lines
+    CI and release workflows: Runs with access to secrets and decides what gets
+    released.
+    https://github.com/denoland/deno/pull/37096/files#diff-1769c7d31e423718be5455b31efa0ef0f42db29fddeb7517c812d1b931027958

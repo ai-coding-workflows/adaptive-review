@@ -1,0 +1,40 @@
+refactor(core): Check the SAML login response in the trusted-source module
+(no-changelog)
+n8n-io/n8n#48141 at commit ffd991ad77
+https://github.com/n8n-io/n8n/pull/48141
+
+23 files: 2 new (52 % of the lines), 5 changed, 16 moved
+510 changed lines: 202 source · 308 tests
+Touches 21 of 272 existing project files
+
+Source and tests                             510  changed lines; 2 new, 5
+                                                  changed, 16 moved
+  packages/cli/                              510  2 new, 5 changed, 16 moved
+    src/modules/                             381  2 new, 2 changed, 16 moved
+      inbound-auth-core/                     268  2 new, 16 moved
+        __tests__/                           159  1 new, 1 moved; tests
+          saml-response.verifier.test.ts
+                                             157  new; tests
+          saml-validator.test.ts               2  moved from
+                                                  sso-saml/__tests__/; tests
+        saml/                                109  1 new, 15 moved; 2 TO READ
+      sso-saml/                              113  2 changed, 16 moved away; 1 TO
+                                                  READ
+    test/integration/saml/                   129  3 changed; tests
+
+Read these line by line
+
+  packages/cli/src/modules/inbound-auth-core/saml/saml-response.verifier.ts
+    new file, 107 changed lines
+    Access control: A mistake here can let the wrong people in.
+    https://github.com/n8n-io/n8n/pull/48141/files#diff-e2f9ece77207ed2e33bece4dae1fe79daa328338f7cd25577274a38b541a4dca
+
+  packages/cli/src/modules/sso-saml/saml.service.ee.ts
+    changed file, 93 changed lines
+    Access control: A mistake here can let the wrong people in.
+    https://github.com/n8n-io/n8n/pull/48141/files#diff-a367a55838d3a176d7d6a0deb57ae5ab4178b206534d50d359457d9eba07d9ce
+
+  packages/cli/src/modules/inbound-auth-core/saml/saml-validator.ts
+    moved file, 2 changed lines
+    Access control: A mistake here can let the wrong people in.
+    https://github.com/n8n-io/n8n/pull/48141/files#diff-79d9f097de44735d7014dbef0d9113cb1479d7f15fe444607730d92da3dc4a4f

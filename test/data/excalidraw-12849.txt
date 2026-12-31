@@ -1,0 +1,24 @@
+feat(editor): ellipse arcs (pie wedges)
+excalidraw/excalidraw#12849 at commit 140d8232ee
+https://github.com/excalidraw/excalidraw/pull/12849
+
+70 files: 10 new (47 % of the lines), 60 changed
+5,085 changed lines: 3,113 source · 1,721 tests · 251 docs, assets, generated
+Touches 60 of 634 existing project files
+
+Source and tests                           4,834  changed lines; 10 new, 51
+                                                  changed
+  packages/                                4,829  10 new, 50 changed
+    excalidraw/                            3,005  8 new, 28 changed
+    element/src/                           1,186  1 new, 15 changed
+      16 files                             1,186  1 new, 15 changed
+    sloppy/                                  617  1 new, 5 changed
+    common/src/                               21  2 changed
+  vitest.config.mts                            5  changed
+
+Docs, assets, generated                      251  changed lines; 2 docs, 7
+                                                  generated; 9 changed
+
+No built-in rule matched
+This does not mean there is nothing to check. The rules only know a few critical
+areas.

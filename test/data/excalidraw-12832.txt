@@ -1,0 +1,26 @@
+chore(packages/excalidraw): vendor roughjs as @excalidraw/sloppy
+excalidraw/excalidraw#12832 at commit 32bcebf28e
+https://github.com/excalidraw/excalidraw/pull/12832
+
+62 files: 33 new (96 % of the lines), 29 changed
+3,902 changed lines: 3,436 source · 403 tests · 63 docs, assets, generated
+Touches 29 of 476 existing project files
+
+Source and tests                           3,839  changed lines; 32 new, 27
+                                                  changed
+  packages/                                3,833  32 new, 23 changed
+    sloppy/                                3,442  28 new
+    math/                                    296  4 new, 1 changed
+    element/                                  50  7 changed
+    excalidraw/                               38  12 changed
+    utils/                                     4  1 changed
+    common/                                    3  2 changed
+  scripts/                                     3  3 changed
+  package.json                                 3  changed
+
+Docs, assets, generated                       63  changed lines; 2 docs, 1
+                                                  generated; 1 new, 2 changed
+
+No built-in rule matched
+This does not mean there is nothing to check. The rules only know a few critical
+areas.

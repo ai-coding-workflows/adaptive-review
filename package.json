@@ -1,0 +1,35 @@
+{
+  "name": "adaptive-review",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shows what a GitHub pull request consists of before you read its lines",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "bin": {
+    "adaptive-review": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "check": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "record": "node test/data/record.ts",
+    "compare": "node scripts/compare-with-github.ts",
+    "site": "node scripts/build-site.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ai-coding-workflows/adaptive-review.git"
+  },
+  "homepage": "https://ai-coding-workflows.github.io/adaptive-review/"
+}
