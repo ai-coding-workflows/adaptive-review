@@ -35,7 +35,7 @@
 - [x] 5.2 Create the page with title, closed description, size, composition, categories, tree, bars by state, neighbors, required spots, moved files and the warning about missing data; verify with tests for both examples, a pull request without required spots and an incomplete one
 - [x] 5.3 Block foreign code; verify in a real browser that a hostile title and file name run nothing and that opening the page sends no request
 - [x] 5.4 Write the page to a private location, open it, and support `--out`; verify the access rights with a test, and that a missing browser does not cause a failure
-- [ ] 5.5 Check usability in a real browser: links into closed directories in Chromium, Firefox and Safari, keyboard only, light and dark, grayscale and 375 pixels wide; verify that everything stays readable and reachable, and that text contrast is at least 4.5 to 1
+- [x] 5.5 Check usability in a real browser: links into closed directories in Chromium, Firefox and Safari, keyboard only, light and dark, grayscale and 375 pixels wide; verify that everything stays readable and reachable, and that text contrast is at least 4.5 to 1
 - [x] 5.6 Replace the rules-only picture in `docs/concept.md` with one from the real page; verify that the numbers in the text and the picture match the tool
 
 ## 6. Acceptance
